@@ -218,3 +218,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# ---- Project-specific ----
+# Local MCP config (machine paths / tokens). Commit mcp_servers.example.json instead.
+mcp_servers.json
+# Docker secrets for internal-mcp (tokens)
+secrets/
