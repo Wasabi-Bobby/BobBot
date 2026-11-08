@@ -1,0 +1,52 @@
+[project]
+name = "bobbot"
+version = "0.1.0"
+description = "A self-hosted, injection-resistant AI coding assistant with zone-isolated MCP tools."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.13"
+dependencies = [
+    "mcp>=2.3",
+    "ollama",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "ruff",
+    "mypy",
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<1.0"]
+build-backend = "uv_build"
+
+# ---------------- Ruff (lint + format) ----------------
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+# Legacy experiments: excluded until migrated into src/ and servers/ (ROADMAP M1/M2).
+extend-exclude = ["MyFirstMCP", "internal-mcp", "mcp_ollama_host.py"]
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: bugbear, UP: modern syntax, S: bandit security rules
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is fine in tests
+
+# ---------------- Mypy ----------------
+[tool.mypy]
+python_version = "3.13"
+strict = true
+packages = ["bobbot"]
+mypy_path = "src"
+
+# ---------------- Pytest ----------------
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "integration: needs Docker / Ollama running (skipped in CI by default)",
+]

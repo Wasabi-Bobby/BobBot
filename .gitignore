@@ -224,3 +224,5 @@ __marimo__/
 mcp_servers.json
 # Docker secrets for internal-mcp (tokens)
 secrets/
+# Eval raw traces (commit summaries in results/ instead)
+evals/**/traces/

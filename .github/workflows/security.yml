@@ -1,0 +1,70 @@
+# Security checks: leaked secrets, insecure code patterns, vulnerable dependencies,
+# and insecure workflow configuration. Runs on push, pull request and weekly
+# (new CVEs appear even when your code doesn't change).
+#
+# SECURITY NOTE (M0): pin every `uses:` to a full commit SHA, and pin the uvx tools to
+# exact versions (e.g. `uvx semgrep@1.x.y`) once you've confirmed the current release.
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "17 6 * * 1"   # Mondays 06:17 UTC
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0              # scan full history, not just the last commit
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}   # used only to annotate PRs
+
+  sast:
+    name: Static analysis (semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Semgrep (Python + secrets rule packs, no telemetry)
+        run: uvx semgrep scan --config p/python --config p/secrets --metrics off --error
+
+  dependencies:
+    name: Dependency audit (pip-audit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked
+      - name: Check installed packages against known CVEs
+        run: uv run --with pip-audit pip-audit --skip-editable
+
+  workflows:
+    name: Workflow audit (zizmor)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Fails until the actions above are SHA-pinned. Remove this line once that's done (M0).
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v6
+      - name: Audit GitHub Actions workflows
+        run: uvx zizmor --format=github .github/workflows

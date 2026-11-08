@@ -1,0 +1,52 @@
+# Lint, format, type-check and test on every push to main and every pull request.
+#
+# SECURITY NOTE (do this in M0): replace each `@vN` tag below with the full commit SHA
+# plus a version comment, e.g.
+#   uses: actions/checkout@<40-char-sha>  # v4.x.y
+# Tags can be moved by an attacker (this happened to aquasecurity/trivy-action in
+# March 2026); SHAs cannot. `pinact run` does this for you. Dependabot keeps SHAs updated.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this workflow only needs to read the repo.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Lint, type-check, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false   # don't leave a git token on disk for later steps
+
+      - name: Install uv (and Python from .python-version)
+        uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+
+      - name: Install dependencies exactly as locked
+        run: uv sync --locked
+
+      - name: Lint (ruff)
+        run: uv run ruff check .
+
+      - name: Format check (ruff)
+        run: uv run ruff format --check .
+
+      - name: Type-check (mypy, strict)
+        run: uv run mypy
+
+      - name: Unit tests with coverage
+        run: uv run pytest -m "not integration" --cov=bobbot --cov-report=term-missing

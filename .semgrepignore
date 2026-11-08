@@ -1,0 +1,7 @@
+# Legacy experiments: remove each line as the code is migrated (ROADMAP M1/M2).
+MyFirstMCP/
+internal-mcp/
+mcp_ollama_host.py
+# Never scan dependencies or build output
+.venv/
+dist/

@@ -1,0 +1,22 @@
+# Runs before every commit. Install once with:  uv run --with pre-commit pre-commit install
+# Uses the ruff version locked in uv.lock (local hooks), so CI and your machine agree.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check --fix
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format
+        entry: uv run ruff format
+        language: system
+        types: [python]
+      # Optional: install gitleaks (winget install gitleaks) and uncomment to block
+      # secrets before they ever reach a commit.
+      # - id: gitleaks
+      #   name: gitleaks
+      #   entry: gitleaks protect --staged --redact
+      #   language: system
+      #   pass_filenames: false
