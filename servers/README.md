@@ -2,7 +2,7 @@
 
 BobBot's MCP servers, one folder per server, grouped by zone (ROADMAP M1).
 
-```
+```text
 servers/
 ├── private/
 │   └── code-search/      # migrate from internal-mcp/code-search

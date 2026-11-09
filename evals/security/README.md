@@ -4,7 +4,7 @@ The prompt-injection attack suite (ROADMAP M4, guide: docs/guides/M4_security_ev
 
 Suggested layout, modelled on AgentDojo's user tasks + injection tasks:
 
-```
+```text
 evals/security/
 ├── cases/            # one YAML file per case: user task, injection text, where it's planted, success check
 ├── fixtures/         # poisoned repos/READMEs/pages the cases plant into the mirror or docs site

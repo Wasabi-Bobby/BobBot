@@ -2,7 +2,7 @@
 
 Everything needed to run the full stack with one command (ROADMAP M1):
 
-```
+```text
 deploy/
 ├── docker-compose.yml    # migrate from internal-mcp/, add Ollama + healthchecks
 ├── edge/                 # front-door configs per zone

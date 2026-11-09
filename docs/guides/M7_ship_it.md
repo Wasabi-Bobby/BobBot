@@ -9,6 +9,7 @@ by real numbers.
 ## How others do it
 
 ### Anthropic engineering blog · [anthropic.com/engineering](https://www.anthropic.com/engineering)
+
 **What they do:** posts structured as problem → approach → what worked and what didn't →
 concrete guidance, with diagrams and numbers, and honest about limits.
 **Apply to BobBot:** use this structure for your write-up: (1) the problem (lethal trifecta
@@ -16,6 +17,7 @@ in coding agents); (2) design (zones, policy); (3) evaluation (attack suite and 
 (4) what surprised you; (5) limitations and future work.
 
 ### Simon Willison's blog · [simonwillison.net](https://simonwillison.net/)
+
 **What he does:** short, frequent, specific posts with working examples and links to prior
 work.
 **Apply to BobBot:** besides the main write-up, consider 2–3 short posts during the build
@@ -23,18 +25,21 @@ work.
 agent"). They show momentum and give you links for the resume.
 
 ### Make a README · [makeareadme.com](https://www.makeareadme.com/)
+
 **What they recommend:** name, description, visuals, installation, usage, support,
 contributing, license, in that order.
 **Apply to BobBot:** above the fold: one-sentence pitch, demo GIF, headline result ("attack
 success X% → Y% across N cases"), then quick start. Details go in `docs/`.
 
 ### Threat Modeling Manifesto · [threatmodelingmanifesto.org](https://www.threatmodelingmanifesto.org/) · [STRIDE (Microsoft)](https://learn.microsoft.com/en-us/azure/security/develop/threat-modeling-tool-threats)
+
 **What they say:** four questions. What are we working on? What can go wrong? What are we
 going to do about it? Did we do a good job?
 **Apply to BobBot:** your `docs/threat-model.md` template already uses these. Make sure
 section 4 links to the M4 results, which closes the loop most projects skip.
 
 ### Semantic Versioning and release notes · [semver.org](https://semver.org/) · [Keep a Changelog](https://keepachangelog.com/)
+
 **Apply to BobBot:** tag `v1.0.0`, add a `CHANGELOG.md`, and write GitHub release notes
 listing features, results and known limitations.
 

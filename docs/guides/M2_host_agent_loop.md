@@ -12,6 +12,7 @@ limits beyond step count). Rewrite it properly; don't just move it.
 ## How others do it
 
 ### Anthropic: Building effective agents · [anthropic.com](https://www.anthropic.com/engineering/building-effective-agents)
+
 **What they say:** start with the simplest loop that works. An agent is "an LLM using tools
 in a loop based on environment feedback". Add complexity only when evals show it's needed.
 Invest in tool design and documentation.
@@ -20,6 +21,7 @@ impressive, easier to secure (the policy hook in M3 needs to sit exactly between
 proposed a call" and "call runs") and easier to explain.
 
 ### mini-SWE-agent · [github.com/SWE-agent/mini-swe-agent](https://github.com/SWE-agent/mini-swe-agent)
+
 **What they did:** the SWE-agent team's minimal agent. The agent class is about 100 lines,
 uses only bash, no tool-calling API, a **linear message history that is also the
 trajectory**, and runs each action as an independent `subprocess.run` (swap in
@@ -32,6 +34,7 @@ and `ToolClient` so tests use fakes. Unlike mini-SWE-agent, BobBot uses MCP tool
 than raw bash, because typed, scoped tools are what make the zone policy enforceable.
 
 ### mcp-client-for-ollama (ollmcp) · [PyPI](https://pypi.org/project/mcp-client-for-ollama/) · [project page](https://lobehub.com/nl/mcp/jonigl-mcp-client-for-ollama)
+
 **What they did:** a terminal MCP host for Ollama: multiple servers (stdio and HTTP), loads
 Claude-Desktop-style config, per-tool enable/disable, human-in-the-loop approval for tool
 calls, thinking-mode toggle.
@@ -41,6 +44,7 @@ and tests. In your README, say what's different, since interviewers like hearing
 knew the prior art.
 
 ### MCP Python SDK: client side · [modelcontextprotocol.io (Build a client)](https://modelcontextprotocol.io/docs/develop/build-client) · [python-sdk repo](https://github.com/modelcontextprotocol/python-sdk)
+
 **What they do:** the official client tutorial: `ClientSession`, `list_tools`, `call_tool`,
 stdio and Streamable HTTP transports.
 **Apply to BobBot:** you're on SDK **2.3** (the 2026-07-28 spec). Field names changed
@@ -49,6 +53,7 @@ Support both transports: stdio for local servers, Streamable HTTP + `Authorizati
 header for the zone front doors.
 
 ### Ollama tool calling · [Ollama docs](https://docs.ollama.com/) · [guide](https://localaimaster.com/blog/ollama-tool-calling-guide)
+
 **What they do:** `chat(model, messages, tools=[...])` returns `message.tool_calls`. You send
 results back as `role: "tool"` messages. Responses include `prompt_eval_count`,
 `eval_count` and `eval_duration`.
@@ -57,6 +62,7 @@ context size for free (needed in M5). Set `num_ctx` explicitly; the default is t
 tool use.
 
 ### OpenAI Codex CLI · [github.com/openai/codex](https://github.com/openai/codex)
+
 **What they did:** a production open-source coding agent: approval modes (suggest /
 auto-edit / full-auto), sandboxed command execution, conversation compaction.
 **Apply to BobBot:** skim how approval modes are modelled as a small enum plus policy, and
@@ -64,6 +70,7 @@ how output is truncated before going back to the model. Don't copy the whole thi
 the patterns.
 
 ### Anthropic: Effective context engineering · [anthropic.com](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+
 **What they say:** context is a finite budget. Truncate tool outputs, summarise (compact)
 old turns, keep a short system prompt, and load details just in time.
 **Apply to BobBot:** implement (1) per-result truncation with a note "output truncated, N
@@ -74,7 +81,7 @@ model-written summary. Log every compaction in the trace.
 
 ## Suggested design
 
-```
+```text
 config.py   load_config(path) -> Config      # zones required on every server
 client.py   class ToolClient(Protocol): list_tools(), call_tool(name, args)
 model.py    class Model(Protocol): chat(messages, tools) -> Reply
@@ -82,6 +89,7 @@ loop.py     run(task, model, client, policy, approver, limits, tracer) -> Result
 approval.py class Approver(Protocol): approve(call) -> bool   # CLI prompt / auto-allow list
 trace.py    class Tracer: step(kind, **fields) -> JSONL line
 ```
+
 `run()` takes everything as arguments (dependency injection), so tests pass a
 `ScriptedModel` that returns pre-written tool calls and a `FakeToolClient`.
 

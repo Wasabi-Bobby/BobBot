@@ -21,7 +21,7 @@ See [docs/architecture.md](docs/architecture.md) and [ADR 0002](docs/decisions/0
 
 ## Repository layout
 
-```
+```text
 src/bobbot/        host (agent loop) and policy: the core you write
 servers/           MCP servers, grouped by zone
 deploy/            docker compose stack, proxies, secrets (gitignored)

@@ -10,6 +10,7 @@ Starting point: `internal-mcp/` (design and README), `MyFirstMCP/weather`.
 ## How others do it
 
 ### Docker Compose networking and internal networks · [Compose networks reference](https://docs.docker.com/reference/compose-file/networks/) · [Bridge network driver](https://docs.docker.com/engine/network/drivers/bridge/)
+
 **What they do:** `internal: true` creates a network with no gateway to the outside. Containers
 can only talk to other containers on it. Containers on internal networks also can't publish
 ports, which is why the design uses an edge proxy attached to two networks.
@@ -19,6 +20,7 @@ server off the `user_edge` network. Read the bridge-driver page section on inter
 networks so you can explain *why* it blocks egress (no default route) in an interview.
 
 ### Ollama in Docker · [ollama/ollama on Docker Hub](https://hub.docker.com/r/ollama/ollama) · [Ollama docs](https://docs.ollama.com/)
+
 **What they do:** the official image serves the API on port 11434 and stores models in
 `/root/.ollama`. GPU access on Windows/WSL needs the NVIDIA container toolkit (Docker
 Desktop includes GPU support with recent NVIDIA drivers).
@@ -28,6 +30,7 @@ the network locked down. Put Ollama on an internal network too and confirm it st
 from its volume. `OLLAMA_CONTEXT_LENGTH` sets the default context (raise it for tool use).
 
 ### Open WebUI's compose setup · [github.com/open-webui/open-webui](https://github.com/open-webui/open-webui)
+
 **What they do:** a widely used self-hosted chat UI. Their compose examples wire Ollama plus
 the UI with volumes, healthchecks and environment-based config, and they publish
 air-gapped/offline guidance.
@@ -36,6 +39,7 @@ air-gapped/offline guidance.
 a good **external-zone host** (a separate UI with no repo access, per ADR 0002).
 
 ### Compose healthchecks and startup order · [Control startup order](https://docs.docker.com/compose/how-tos/startup-order/)
+
 **What they do:** `healthcheck:` plus `depends_on: {svc: {condition: service_healthy}}`
 makes services wait until their dependencies actually work, not just started.
 **Apply to BobBot:** your Python servers have no curl in the image, so use a Python
@@ -43,6 +47,7 @@ one-liner healthcheck that opens a TCP connection to port 8000. Have edges wait 
 and the host wait on Ollama.
 
 ### Docker MCP Gateway · [docs](https://docs.docker.com/ai/mcp-catalog-and-toolkit/mcp-gateway/) · [github.com/docker/mcp-gateway](https://github.com/docker/mcp-gateway)
+
 **What they do:** run each MCP server in its own container, with profiles and per-tool
 enable/disable, from Docker Desktop.
 **Apply to BobBot:** useful for trying third-party servers quickly. For BobBot's own stack,
@@ -50,12 +55,14 @@ plain compose gives you full control over networks, which is the point of the pr
 Mention in an ADR why you chose compose over the gateway for core isolation.
 
 ### MCP Inspector · [modelcontextprotocol.io docs: Inspector](https://modelcontextprotocol.io/docs/tools/inspector)
+
 **What they do:** a browser UI to connect to any MCP server (stdio or HTTP, with headers)
 and call tools by hand.
 **Apply to BobBot:** use it to check each server after migration (`npx @modelcontextprotocol/inspector`).
 Then automate the same checks in pytest.
 
 ### pytest + Docker integration testing · [pytest markers](https://docs.pytest.org/en/stable/how-to/mark.html) · [Testcontainers for Python](https://testcontainers-python.readthedocs.io/)
+
 **What they do:** mark slow tests that need real infrastructure and run them separately.
 Testcontainers starts containers from tests. Simpler projects shell out to
 `docker compose exec`.
@@ -66,6 +73,7 @@ Testcontainers starts containers from tests. Simpler projects shell out to
 you run them locally. Optionally add a CI job that runs compose on the GitHub runner.
 
 ### Trivy image scanning (pinned safely) · [Trivy docs](https://trivy.dev/) · [compromise write-up](https://snyk.io/articles/trivy-github-actions-supply-chain-compromise/)
+
 **What they do:** scan container images for vulnerable OS and Python packages.
 **Apply to BobBot:** add a CI job that builds `servers/*` images and scans them. After
 March 2026, use either `aquasecurity/trivy-action` pinned **by SHA** to a release the
