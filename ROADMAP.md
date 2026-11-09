@@ -7,7 +7,7 @@ Each milestone has a **guide** in `docs/guides/` explaining how others have buil
 thing and what applies here. Rough effort assumes evenings and weekends.
 
 | # | Milestone | Effort | Resume artifact |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | M0 | Foundation: repo, CI, conventions | 1–2 days | Green CI and security badges, SHA-pinned workflows |
 | M1 | One-command local stack | 1 week | `docker compose up` brings up model + both zones; automated isolation tests |
 | M2 | My own host (agent loop) | 1–2 weeks | Tested agent loop with approvals, limits and JSONL traces |
@@ -24,8 +24,8 @@ thing and what applies here. Rough effort assumes evenings and weekends.
 ## M0: Foundation · [guide](docs/guides/M0_foundation.md)
 
 - [x] Repo layout, pyproject (uv, ruff, mypy, pytest), CI and security workflows, Dependabot, ADRs, threat-model template
-- [ ] Run `uv sync` locally and commit `uv.lock` (CI uses `--locked` and fails without it)
-- [ ] Push to GitHub and confirm both workflows run
+- [x] Run `uv sync` locally and commit `uv.lock` (CI uses `--locked` and fails without it)
+- [x] Push to GitHub and confirm both workflows run
 - [ ] Pin every `uses:` to a commit SHA (`pinact run`), then remove `continue-on-error` from the zizmor job
 - [ ] Turn on branch protection for `main` (require CI to pass, no force-push) and private vulnerability reporting
 - [ ] Install pre-commit hooks
