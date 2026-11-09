@@ -1,22 +1,52 @@
-# Runs before every commit. Install once with:  uv run --with pre-commit pre-commit install
-# Uses the ruff version locked in uv.lock (local hooks), so CI and your machine agree.
+# Install once: uv add --dev pre-commit ; uv run pre-commit install
 repos:
-  - repo: local
+# Standard file-hygiene and safety checks
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # frozen: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-added-large-files
+        args: ["--maxkb=1024"]                # Stops model files or datasets being commited by accident
+      - id: detect-private-key
+      - id: mixed-line-ending
+        args: ["--fix=lf"]
+
+
+# Ruff: keep rev equal to the ruff version in uv.lock (currently 0.17.4)
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: c0f278f1254ccc8fb09676bcdb8d847e7db493e5  # frozen: v0.17.4
     hooks:
       - id: ruff-check
-        name: ruff check
-        entry: uv run ruff check --fix
-        language: system
-        types: [python]
+        args: ["--fix", "--show-fixes"]
       - id: ruff-format
-        name: ruff format
-        entry: uv run ruff format
+
+# Spell checker for code and docs
+  - repo: https://github.com/codespell-project/codespell
+    rev: 57b21406f092110c18776e39b0bda50d37c945c8  # frozen: v2.4.3
+    hooks:
+      - id: codespell
+
+# GitHub Actions security audit (clears SEC001)
+  - repo: https://github.com/zizmorcore/zizmor-pre-commit
+    rev: 06a39750ec31860bb44f2acf67182c40016cd1e7  # frozen: v1.32.0
+    hooks:
+      - id: zizmor
+
+# Using our own local repo instead for a type checker
+  - repo: local
+    hooks:
+      - id: mypy
+        name: mypy
+        entry: uv run --locked mypy    # was: uv run mypy
         language: system
+        pass_filenames: false
         types: [python]
-      # Optional: install gitleaks (winget install gitleaks) and uncomment to block
-      # secrets before they ever reach a commit.
-      # - id: gitleaks
-      #   name: gitleaks
-      #   entry: gitleaks protect --staged --redact
-      #   language: system
-      #   pass_filenames: false
+
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: v0.24.0
+    hooks:
+      - id: markdownlint-cli2

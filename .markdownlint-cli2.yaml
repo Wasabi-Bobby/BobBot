@@ -1,0 +1,10 @@
+config:
+  MD013: false      # line length
+  MD033: false      # inline HTML
+  MD041: false      # first line must be a heading
+  MD060: false      # table pipe spacing: cosmetic, and GitHub renders both styles the same
+ignores:
+  - "Reading_Pack/**"
+  - "internal-mcp/**"   # legacy; lint it after it moves to servers/ in M1
+  - ".venv/**"
+fix: true           # auto-fix whatever can be fixed (MD022, MD031, MD032)

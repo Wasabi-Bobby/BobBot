@@ -16,6 +16,8 @@ dev = [
     "pytest-cov",
     "ruff",
     "mypy",
+    "pre-commit>=4.7.0",
+    "nox>=2026.10.20",
 ]
 
 [build-system]
@@ -25,16 +27,44 @@ build-backend = "uv_build"
 # ---------------- Ruff (lint + format) ----------------
 [tool.ruff]
 line-length = 100
-target-version = "py313"
 # Legacy experiments: excluded until migrated into src/ and servers/ (ROADMAP M1/M2).
 extend-exclude = ["MyFirstMCP", "internal-mcp", "mcp_ollama_host.py"]
 
 [tool.ruff.lint]
-# E/F: errors, I: import order, B: bugbear, UP: modern syntax, S: bandit security rules
-select = ["E", "F", "I", "B", "UP", "S"]
+select = [
+    # Correctness
+    "E", "W",   # pycodestyle errors and warnings
+    "F",        # pyflakes: unused imports, undefined names
+    "B",        # bugbear: likely bugs
+    "RUF",      # Ruff's own checks
+    "PL",       # pylint rules
+    # Security
+    "S",        # bandit security rules
+    "BLE",      # no blind `except Exception:` (your weather server had one hiding the URL bug)
+    "PGH",      # no blanket `# noqa` / `# type: ignore` (same idea as mypy's ignore-without-code)
+    # Modern, simple Python
+    "UP", "I", "SIM", "C4", "PIE", "RET", "RSE", "FLY", "FURB", "PERF",
+    "PTH",      # pathlib instead of os.path (fits safe_path)
+    # Logging, time, debugging leftovers
+    "LOG", "G", # logging best practices (no f-strings in log calls)
+    "DTZ",      # timezone-aware datetimes (your traces need correct timestamps)
+    "T10",      # no leftover breakpoint()/pdb
+    "T20",      # no print(): use logging, except where allowed below
+    # Tests, arguments, exceptions
+    "PT",       # pytest style
+    "ARG",      # unused function arguments
+    "TRY",      # exception-handling patterns
+]
+ignore = [
+    "PLR2004",  # "magic number" comparisons: too noisy for limits like MAX_STEPS
+    "PLR0913",  # too many arguments: dependency injection (the M2 design) makes this normal
+    "TRY003",   # long messages in raise: fine for clear error messages
+]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S101"]  # assert is fine in tests
+"tests/**" = ["S101", "ARG", "PLR2004"]  # asserts, fake objects with unused args, literal values
+"evals/**" = ["T20"]                     # eval scripts print result tables
+"src/bobbot/cli.py" = ["T20"]            # the CLI is allowed to print to the user
 
 # ---------------- Mypy ----------------
 [tool.mypy]
@@ -42,11 +72,24 @@ python_version = "3.13"
 strict = true
 packages = ["bobbot"]
 mypy_path = "src"
+warn_unreachable = true
+enable_error_code = ["truthy-bool", "redundant-expr", "ignore-without-code"]
 
 # ---------------- Pytest ----------------
 [tool.pytest.ini_options]
+minversion = "9.0"
 testpaths = ["tests"]
+strict = true
 addopts = "-ra"
 markers = [
     "integration: needs Docker / Ollama running (skipped in CI by default)",
+]
+log_level = "INFO"
+filterwarnings = ["error"]
+
+[tool.repo-review]
+ignore = [
+  "PC140",                   # mypy runs as a local hook from the uv-locked env (no duplicate deps)
+  "PC170",                   # no reStructuredText in this repo
+  "PC901", "PC902", "PC903", # not using pre-commit.ci; same checks enforced in GitHub Actions
 ]
