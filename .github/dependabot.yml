@@ -5,6 +5,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7        # wait a week after any release before proposing it
     commit-message:
       prefix: "ci"
     groups:
@@ -15,6 +17,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
+    cooldown:
+      default-days: 7        # wait a week after any release before proposing it
     commit-message:
       prefix: "build"
     groups:
