@@ -1,5 +1,8 @@
 # BobBot
 
+[![CI](https://github.com/Wasabi-Bobby/BobBot/actions/workflows/ci.yml/badge.svg)](https://github.com/Wasabi-Bobby/BobBot/actions/workflows/ci.yml)
+[![Security](https://github.com/Wasabi-Bobby/BobBot/actions/workflows/security.yml/badge.svg)](https://github.com/Wasabi-Bobby/BobBot/actions/workflows/security.yml)
+
 A self-hosted AI coding assistant where **source code never leaves the network**.
 BobBot runs a local model, gives it tools through MCP servers split into isolated
 zones, and enforces a policy so prompt injection can't exfiltrate code.
