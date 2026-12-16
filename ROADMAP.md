@@ -26,9 +26,10 @@ thing and what applies here. Rough effort assumes evenings and weekends.
 - [x] Repo layout, pyproject (uv, ruff, mypy, pytest), CI and security workflows, Dependabot, ADRs, threat-model template
 - [x] Run `uv sync` locally and commit `uv.lock` (CI uses `--locked` and fails without it)
 - [x] Push to GitHub and confirm both workflows run
-- [ ] Pin every `uses:` to a commit SHA (`pinact run`), then remove `continue-on-error` from the zizmor job
-- [ ] Turn on branch protection for `main` (require CI to pass, no force-push) and private vulnerability reporting
-- [ ] Install pre-commit hooks
+- [x] Pin every `uses:` to a commit SHA (`pinact run`), then remove `continue-on-error` from the zizmor job
+- [x] Turn on private vulnerability reporting
+- [ ] Make the repo public, then add a branch ruleset for `main` (require CI to pass, no force-push)
+- [x] Install pre-commit hooks
 - [ ] Add CI status badges to the README
 
 **Done when:** a pull request with a lint error or a fake secret is blocked by CI.
