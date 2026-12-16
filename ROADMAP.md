@@ -28,9 +28,9 @@ thing and what applies here. Rough effort assumes evenings and weekends.
 - [x] Push to GitHub and confirm both workflows run
 - [x] Pin every `uses:` to a commit SHA (`pinact run`), then remove `continue-on-error` from the zizmor job
 - [x] Turn on private vulnerability reporting
-- [ ] Make the repo public, then add a branch ruleset for `main` (require CI to pass, no force-push)
+- [X] Make the repo public, then add a branch ruleset for `main` (require CI to pass, no force-push)
 - [x] Install pre-commit hooks
-- [ ] Add CI status badges to the README
+- [X] Add CI status badges to the README
 
 **Done when:** a pull request with a lint error or a fake secret is blocked by CI.
 
